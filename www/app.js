@@ -17,10 +17,10 @@ const byId = id => STAFF_DEFS.find(s => s.id === id) || { name: id || '', role: 
 
 function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2000); }
 
-function renderTeam() {
+let renderTeam = function () {
   $('team').innerHTML = team().map(s => `<span class="chip"><span class="dot" style="background:${COLORS[s.id]}"></span>${esc(s.name)}</span>`).join('')
     + (isMock() ? '<span class="chip mock">연습 모드 · 설정에서 AI 연결</span>' : '');
-}
+};
 function renderPlugins() {
   [...chosen].forEach(id => PLUGINS.some(p => p.id === id) || chosen.delete(id));
   const groups = {};
@@ -87,51 +87,93 @@ async function exchange(code) {
   renderSettings(); renderTeam();
 }
 
-// ---------- 대화 ----------
-const q = $('q');
-q.addEventListener('input', () => { q.style.height = 'auto'; q.style.height = q.scrollHeight + 'px'; });
+// ---------- 사무실 + 회의 ----------
+const HAIR = {claude:'#5a3a2a',chatgpt:'#1e1e1e',gemini:'#3b2a1a',llama:'#c9a15b',deepseek:'#222a44',qwen:'#6b3fa0'};
+const lastAnswer = {};
+let finalText = '', logCount = 0;
+const sheets = ['meeting', 'log', 'info'];
+const anyOpen = () => sheets.find(id => !$(id).hidden);
+const closeSheet = id => { $(id).hidden = true; };
+const hint = t => { $('hint').textContent = t; };
+document.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c) closeSheet(c.dataset.close); });
+
+function syncOffice() { Office.setTeam(team().map(s => ({ id: s.id, name: s.name, color: COLORS[s.id], hair: HAIR[s.id] || '#333' }))); }
+const _renderTeam = renderTeam;
+renderTeam = function () { _renderTeam(); syncOffice(); };
+
+Office.init($('world'), {
+  onTable() {
+    if (busy) return;
+    Office.gather(); hint('직원들이 모이는 중…');
+    setTimeout(() => { if (Office.mode === 'meeting' && !busy) { $('meeting').hidden = false; hint('회의 중 · 일을 맡겨 보세요'); } }, 1600);
+  },
+  onLeaveTable() { $('meeting').hidden = true; Office.release(); hint('바닥을 눌러 이동 · 가운데 테이블로 가면 회의 시작'); },
+  onChar(id) {
+    const s = byId(id);
+    $('infoName').textContent = s.name; $('infoRole').textContent = s.role;
+    $('infoBody').textContent = lastAnswer[id] || (busy ? '지금 일하는 중이에요…' : '아직 맡은 일이 없어요. 테이블에서 일을 맡겨 보세요.');
+    $('info').hidden = false;
+  },
+  onBusyTap() { toast('직원들이 일하는 중이에요. 끝나면 테이블에 모여요'); },
+});
+$('leaveBtn').onclick = () => { $('meeting').hidden = true; Office.leaveTable(); hint('바닥을 눌러 이동 · 가운데 테이블로 가면 회의 시작'); };
+$('logBtn').onclick = () => { $('log').hidden = false; logCount = 0; $('logN').hidden = true; const f = $('feed'); f.scrollTop = f.scrollHeight; };
+$('resultBtn').onclick = () => { $('infoName').textContent = '최종 결론'; $('infoRole').textContent = ''; $('infoBody').textContent = finalText; $('info').hidden = false; };
 $('newBtn').onclick = () => {
-  if (busy) return toast('회의가 끝난 뒤에 새로 시작할 수 있어요');
-  $('feed').innerHTML = '<div class="empty" id="empty"><b>대표님, 무엇을 논의할까요?</b>질문하면 AI 직원들이 각자 답하고, 서로의 답을 검토·반박한 뒤 하나의 결론을 냅니다.</div>';
+  if (busy) return toast('회의가 끝난 뒤에 비울 수 있어요');
+  $('feed').innerHTML = '<div class="empty" id="empty"><b>아직 회의가 없어요</b>가운데 원형 테이블로 가서 직원들에게 일을 맡겨 보세요.</div>';
 };
 $('feed').addEventListener('click', async e => {
   const b = e.target.closest('.copy'); if (!b) return;
   try { await navigator.clipboard.writeText(b.parentElement.querySelector('.ftext').textContent); toast('복사했어요'); }
   catch { toast('복사하지 못했어요. 글자를 길게 눌러 복사해 주세요'); }
 });
-$('form').addEventListener('submit', async e => {
-  e.preventDefault();
+
+const q = $('q');
+$('ask').onclick = async () => {
   const text = q.value.trim();
-  if (!text || busy) return;
-  busy = true; $('send').disabled = true; $('plugs').hidden = true; $('empty')?.remove(); q.blur();
+  if (!text) return toast('맡길 일을 입력해 주세요');
+  if (busy) return;
+  busy = true; $('meeting').hidden = true; $('plugs').hidden = true; $('empty')?.remove(); q.value = ''; q.blur();
+  $('resultBtn').hidden = true; Object.keys(lastAnswer).forEach(k => delete lastAnswer[k]);
   const feed = $('feed');
-  feed.insertAdjacentHTML('beforeend', `<div class="q">${esc(text)}</div><div class="wait">직원들이 생각하는 중…</div>`);
-  const wait = feed.lastElementChild;
-  q.value = ''; q.style.height = 'auto';
-  const add = html => { wait.insertAdjacentHTML('beforebegin', html); feed.scrollTop = feed.scrollHeight; };
+  feed.insertAdjacentHTML('beforeend', `<div class="q">${esc(text)}</div>`);
+  const add = html => { feed.insertAdjacentHTML('beforeend', html); feed.scrollTop = feed.scrollHeight; if ($('log').hidden) { logCount++; $('logN').textContent = logCount; $('logN').hidden = false; } };
   const send = d => {
     const s = byId(d.id);
     if (d.type === 'start' && d.plugins.length) add(`<div class="round">켜진 플러그인·스킬: ${esc(d.plugins.join(', '))}</div>`);
-    if (d.type === 'round') add(`<div class="round">${esc(d.title)}</div>`);
-    if (d.type === 'msg') add(`<details class="msg"><summary><span class="dot" style="background:${COLORS[d.id]}"></span>${esc(s.name)} <span class="role">${esc(s.role)}</span></summary><div class="body">${esc(d.text)}</div></details>`);
-    if (d.type === 'error') add(`<div class="msg err">${esc(s.name || '오류')}: ${esc(d.message)}</div>`);
-    if (d.type === 'final') add(`<div class="final"><h2>최종 결론${d.id ? ' · 정리 ' + esc(s.name) : ''}</h2><div class="ftext">${esc(d.text)}</div><button type="button" class="copy">결론 복사</button></div>`);
+    if (d.type === 'round') {
+      add(`<div class="round">${esc(d.title)}</div>`);
+      if (d.stage === 'work') { Office.toDesks(); hint('각자 자리에서 일하는 중…'); }
+      if (d.stage === 'review') { Office.review(); hint('서로의 답을 검토하는 중…'); }
+      if (d.stage === 'final') { Office.finalMeeting(d.chair); hint(`테이블에 모여 ${byId(d.chair).name}이(가) 정리하는 중…`); }
+    }
+    if (d.type === 'msg') { lastAnswer[d.id] = d.text; Office.mark(d.id, 'done');
+      add(`<details class="msg"><summary><span class="dot" style="background:${COLORS[d.id]}"></span>${esc(s.name)} <span class="role">${esc(s.role)}</span></summary><div class="body">${esc(d.text)}</div></details>`); }
+    if (d.type === 'error') { if (d.id) { Office.mark(d.id, 'err'); lastAnswer[d.id] = '문제가 생겼어요: ' + d.message; }
+      add(`<div class="msg err">${esc(s.name || '오류')}: ${esc(d.message)}</div>`); }
+    if (d.type === 'final') { finalText = d.text; Office.mark(d.id, 'done');
+      add(`<div class="final"><h2>최종 결론${d.id ? ' · 정리 ' + esc(s.name) : ''}</h2><div class="ftext">${esc(d.text)}</div><button type="button" class="copy">결론 복사</button></div>`); }
   };
   const onSwap = (id, model) => { cfg.models[id] = model; save(); };
   try {
     await Engine.debate({ question: text, rounds: Number($('rounds').value), team: team(),
       plugins: PLUGINS.filter(p => chosen.has(p.id)), chairId: cfg.chair || 'gemini', mock: isMock(), onSwap }, send);
   } catch (err) { send({ type: 'error', message: String(err.message || err) }); }
-  wait.remove(); busy = false; $('send').disabled = false;
-});
+  busy = false;
+  if (finalText) { $('resultBtn').hidden = false; $('resultBtn').onclick(); }
+  hint('회의 끝 · 직원을 누르면 각자 답을 볼 수 있어요');
+  setTimeout(() => { if (!busy) { Office.release(); hint('바닥을 눌러 이동 · 가운데 테이블로 가면 회의 시작'); } }, 6000);
+};
 
 // ---------- 안드로이드 뒤로가기 ----------
 let lastBack = 0;
 NativeApp?.addListener('backButton', () => {
   if (!$('settings').hidden) return closeSettings();
   if (!$('plugs').hidden) { $('plugs').hidden = true; return; }
-  const open = $('feed').querySelector('details[open]');
-  if (open) { open.open = false; return; }
+  const open = anyOpen();
+  if (open === 'meeting') return $('leaveBtn').onclick();
+  if (open) return closeSheet(open);
   if (Date.now() - lastBack < 2000) return NativeApp.exitApp();
   lastBack = Date.now(); toast('한 번 더 누르면 앱이 종료돼요');
 });

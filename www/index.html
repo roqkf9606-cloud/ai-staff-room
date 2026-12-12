@@ -68,6 +68,28 @@ button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:0 16px;c
 .ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px;min-height:44px}
 .copy{margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:36px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:99px;font-size:14px;z-index:20}
+
+/* ---- 사무실 화면 ---- */
+body{overflow:hidden}
+header{position:relative;z-index:3}
+#world{flex:1;width:100%;display:block;touch-action:manipulation;background:#d9bd8f}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 74px);background:rgba(19,48,42,.88);color:#fff;font-size:13px;padding:6px 12px;border-radius:99px;z-index:2;white-space:nowrap;pointer-events:none;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.hud{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px);z-index:2;pointer-events:none}
+.hud button{pointer-events:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.15);font-weight:600;font-size:15px;min-width:92px}
+.hud .dotn{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#fff;font-size:12px;line-height:18px;margin-left:4px}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:78vh;background:var(--card);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.2);z-index:5;display:flex;flex-direction:column;padding:8px 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.sheet .grip{width:40px;height:5px;border-radius:3px;background:var(--line);margin:2px auto 8px}
+.sheet .shead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sheet .shead h2{margin:0;font-size:18px;flex:1}
+.sheet .x{background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:36px;padding:0 12px;font-size:14px}
+.sheet .scroll{overflow-y:auto;flex:1;min-height:0}
+#log .scroll{padding-bottom:6px}
+#infoBody{white-space:pre-wrap;font-size:15px;overflow-wrap:anywhere}
+#meeting textarea{width:100%;min-height:84px;max-height:30vh}
+#meeting .opts{margin:8px 0}
+.sheet[hidden],[hidden]{display:none!important}
+#ask{width:100%;background:var(--accent);color:#fff;font-weight:700;margin-top:4px}
+.final .ftext{white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -75,21 +97,38 @@ button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:0 16px;c
   <div class="hrow"><h1>AI 직원 회의실</h1><button id="setBtn" type="button">설정</button></div>
   <div class="team" id="team"></div>
 </header>
-<main id="feed">
-  <div class="empty" id="empty"><b>대표님, 무엇을 논의할까요?</b>질문하면 AI 직원들이 각자 답하고, 서로의 답을 검토·반박한 뒤 하나의 결론을 냅니다.</div>
-</main>
-<footer>
-  <div id="plugs" hidden></div>
-  <div class="opts">
-    <button id="newBtn" type="button" class="small">새 대화</button>
-    <label>교차 검토 <select id="rounds"><option value="0">없음</option><option value="1" selected>1번</option><option value="2">2번</option><option value="3">3번</option></select></label>
-    <button id="plugBtn" type="button">플러그인·스킬 <span id="plugCount">0</span></button>
+<canvas id="world" aria-label="사무실. 바닥을 누르면 대표님 캐릭터가 이동하고, 가운데 원형 테이블로 가면 회의가 시작돼요."></canvas>
+<div class="hint" id="hint">바닥을 눌러 이동 · 가운데 테이블로 가면 회의 시작</div>
+<div class="hud">
+  <button id="logBtn" type="button">회의록 <span class="dotn" id="logN" hidden>0</span></button>
+  <button id="resultBtn" type="button" hidden>최종 결론</button>
+</div>
+
+<section class="sheet" id="meeting" hidden>
+  <div class="grip"></div>
+  <div class="shead"><h2>회의 시작</h2><button class="x" id="leaveBtn" type="button">자리 비우기</button></div>
+  <div class="scroll">
+    <textarea id="q" placeholder="직원들에게 줄 일이나 질문을 입력하세요"></textarea>
+    <div class="opts">
+      <label>교차 검토 <select id="rounds"><option value="0">없음</option><option value="1" selected>1번</option><option value="2">2번</option><option value="3">3번</option></select></label>
+      <button id="plugBtn" type="button">플러그인·스킬 <span id="plugCount">0</span></button>
+    </div>
+    <div id="plugs" hidden></div>
+    <button id="ask" type="button">일 맡기기</button>
   </div>
-  <form class="row" id="form">
-    <textarea id="q" rows="1" placeholder="질문을 입력하세요" enterkeyhint="send"></textarea>
-    <button id="send" type="submit">보내기</button>
-  </form>
-</footer>
+</section>
+
+<section class="sheet" id="log" hidden>
+  <div class="grip"></div>
+  <div class="shead"><h2>회의록</h2><button class="x" id="newBtn" type="button">비우기</button><button class="x" data-close="log" type="button">닫기</button></div>
+  <div class="scroll" id="feed"><div class="empty" id="empty"><b>아직 회의가 없어요</b>가운데 원형 테이블로 가서 직원들에게 일을 맡겨 보세요.</div></div>
+</section>
+
+<section class="sheet" id="info" hidden>
+  <div class="grip"></div>
+  <div class="shead"><h2 id="infoName"></h2><button class="x" data-close="info" type="button">닫기</button></div>
+  <div class="scroll"><p class="who" id="infoRole"></p><div id="infoBody"></div></div>
+</section>
 <section id="settings" hidden>
   <div class="sethead"><button id="closeSet" type="button" aria-label="돌아가기">← 돌아가기</button><h2>AI 연결</h2></div>
   <p>연결한 AI만 회의에 참여해요. Claude 말고는 모두 <b>결제 없이 무료</b>로 쓸 수 있어요. 키는 이 핸드폰 안에만 저장돼요.</p>
@@ -98,6 +137,7 @@ button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:0 16px;c
 </section>
 <script src="plugins.js"></script>
 <script src="engine.js"></script>
+<script src="office.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

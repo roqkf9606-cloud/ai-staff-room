@@ -71,7 +71,7 @@ window.Engine = (() => {
   }
   async function callAI(s, system, user, mock, onSwap) {
     if (mock) {
-      await new Promise(r => setTimeout(r, 400 + Math.random() * 800));
+      await new Promise(r => setTimeout(r, 2500 + Math.random() * 2500));
       return `[연습 모드 · ${s.name}] ${s.role} 관점의 답변 예시예요. 설정에서 무료 AI를 연결하면 실제 답이 나와요.\n\n질문: ${user.slice(0, 100)}…`;
     }
     try { return await raw(s, system, user); }
@@ -105,14 +105,14 @@ window.Engine = (() => {
     const latest = {};
     send({ type: 'start', plugins: plugins.map(p => p.name) });
 
-    send({ type: 'round', title: '1라운드 · 각자 답변' });
+    send({ type: 'round', stage: 'work', title: '1라운드 · 각자 답변' });
     await Promise.all(team.map(async s => {
       try { latest[s.id] = await call(s, question); send({ type: 'msg', id: s.id, text: latest[s.id] }); }
       catch (e) { send({ type: 'error', id: s.id, message: friendly(e) }); }
     }));
 
     for (let r = 2; r <= rounds + 1; r++) {
-      send({ type: 'round', title: `${r}라운드 · 교차 검토` });
+      send({ type: 'round', stage: 'review', title: `${r}라운드 · 교차 검토` });
       const snap = { ...latest };
       await Promise.all(team.filter(s => snap[s.id]).map(async s => {
         const others = team.filter(t => t.id !== s.id && snap[t.id]).map(t => `### ${t.name}의 답변\n${snap[t.id]}`).join('\n\n');
@@ -127,7 +127,7 @@ window.Engine = (() => {
 
     const chair = team.find(s => s.id === chairId && latest[s.id]) || team.find(s => latest[s.id]);
     if (!chair) return send({ type: 'final', text: '모든 직원이 답하지 못했어요. 설정에서 연결 상태를 확인해 주세요.' });
-    send({ type: 'round', title: `최종 결론 · 의장 ${chair.name}` });
+    send({ type: 'round', stage: 'final', chair: chair.id, title: `최종 결론 · 의장 ${chair.name}` });
     const all = team.filter(t => latest[t.id]).map(t => `### ${t.name}\n${latest[t.id]}`).join('\n\n');
     const finalPrompt = `대표님 질문:\n${question}\n\n토론을 거친 직원들의 최종 답변:\n${all}\n\n` +
       `당신은 회의 의장입니다. 모두가 동의한 내용과 근거가 가장 탄탄한 내용으로 하나의 완성된 답을 만드세요. ` +

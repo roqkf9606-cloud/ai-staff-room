@@ -55,6 +55,9 @@ button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:0 16px;c
 .ai b{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .ai input{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 10px;margin-top:6px}
 .ai small{color:var(--mute);font-size:13px}
+.connect{background:var(--brand);color:#fff;width:100%;font-weight:600}
+.keylink{display:inline-block;margin-top:6px;font-size:14px;color:var(--accent)}
+.orstat{font-size:14px;margin-bottom:8px}
 #saveSet{background:var(--accent);color:#fff;font-weight:600;width:100%;margin-top:6px}
 </style>
 </head>
@@ -80,6 +83,13 @@ button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:0 16px;c
 <section id="settings" hidden>
   <h2>AI 직원 설정</h2>
   <p>API 키를 넣은 AI만 회의에 참여해요. 키는 이 핸드폰 안에만 저장돼요. 키가 하나도 없으면 연습 모드로 동작해요.</p>
+  <div class="ai" id="orCard"><b>한 번에 연결 <small>OpenRouter 계정 하나로 6개 AI 모두 사용</small></b>
+    <div id="orStatus" class="orstat"></div>
+    <button id="orBtn" type="button" class="connect">OpenRouter로 연결하기</button>
+    <details style="margin-top:8px"><summary style="font-size:14px;color:var(--mute)">연결 화면에서 코드를 받았다면</summary>
+      <input id="orCode" type="text" autocomplete="off" placeholder="받은 코드 붙여넣기"><button id="orCodeBtn" type="button" class="connect" style="margin-top:6px">코드로 연결</button></details>
+  </div>
+  <p style="margin-top:14px">각 회사 키를 따로 쓰고 싶으면 아래에 넣으세요. 넣은 AI는 그 키로 직접 연결돼요.</p>
   <div id="aiList"></div>
   <div class="ai"><b>최종 정리 의장</b><select id="chair" style="font:inherit;font-size:16px;width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></select></div>
   <button id="saveSet" type="button">저장</button>

@@ -1,12 +1,12 @@
 // 회의 엔진: 핸드폰 안에서 각 AI에 직접 연결해 토론을 진행합니다.
 // 앱(Capacitor)에서는 CapacitorHttp가 fetch를 네이티브 요청으로 바꿔 주므로 브라우저 제한(CORS) 없이 호출됩니다.
 window.STAFF_DEFS = [
-  { id: 'claude',     name: 'Claude',     role: '논리 검토·정리 담당', type: 'anthropic', model: 'claude-sonnet-5-5', keyUrl: 'console.anthropic.com' },
-  { id: 'chatgpt',    name: 'ChatGPT',    role: '아이디어·폭넓은 지식 담당', type: 'openai', base: 'https://api.openai.com/v1', model: 'gpt-5', keyUrl: 'platform.openai.com' },
-  { id: 'gemini',     name: 'Gemini',     role: '데이터·계산 검증 담당', type: 'gemini', model: 'gemini-2.5-pro', keyUrl: 'aistudio.google.com' },
-  { id: 'perplexity', name: 'Perplexity', role: '최신 정보·출처 조사 담당', type: 'openai', base: 'https://api.perplexity.ai', model: 'sonar-pro', keyUrl: 'perplexity.ai/settings/api' },
-  { id: 'grok',       name: 'Grok',       role: '반대 의견·실시간 트렌드 담당', type: 'openai', base: 'https://api.x.ai/v1', model: 'grok-4', keyUrl: 'console.x.ai' },
-  { id: 'deepseek',   name: 'DeepSeek',   role: '단계별 추론 담당', type: 'openai', base: 'https://api.deepseek.com/v1', model: 'deepseek-chat', keyUrl: 'platform.deepseek.com' },
+  { id: 'claude',     name: 'Claude',     role: '논리 검토·정리 담당', type: 'anthropic', model: 'claude-sonnet-5-5', keyUrl: 'https://console.anthropic.com/settings/keys', orModel: 'anthropic/claude-sonnet-4.5' },
+  { id: 'chatgpt',    name: 'ChatGPT',    role: '아이디어·폭넓은 지식 담당', type: 'openai', base: 'https://api.openai.com/v1', model: 'gpt-5', keyUrl: 'https://platform.openai.com/api-keys', orModel: 'openai/gpt-5' },
+  { id: 'gemini',     name: 'Gemini',     role: '데이터·계산 검증 담당', type: 'gemini', model: 'gemini-2.5-pro', keyUrl: 'https://aistudio.google.com/apikey', orModel: 'google/gemini-2.5-pro' },
+  { id: 'perplexity', name: 'Perplexity', role: '최신 정보·출처 조사 담당', type: 'openai', base: 'https://api.perplexity.ai', model: 'sonar-pro', keyUrl: 'https://www.perplexity.ai/settings/api', orModel: 'perplexity/sonar-pro' },
+  { id: 'grok',       name: 'Grok',       role: '반대 의견·실시간 트렌드 담당', type: 'openai', base: 'https://api.x.ai/v1', model: 'grok-4', keyUrl: 'https://console.x.ai', orModel: 'x-ai/grok-4' },
+  { id: 'deepseek',   name: 'DeepSeek',   role: '단계별 추론 담당', type: 'openai', base: 'https://api.deepseek.com/v1', model: 'deepseek-chat', keyUrl: 'https://platform.deepseek.com/api_keys', orModel: 'deepseek/deepseek-chat' },
 ];
 
 window.Engine = (() => {

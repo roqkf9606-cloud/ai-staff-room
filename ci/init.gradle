@@ -1,0 +1,9 @@
+// Maven Central이 바쁠 때(429) 대비해 구글의 Maven Central 미러를 먼저 쓰도록 합니다.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+beforeSettings { settings ->
+  settings.pluginManagement.repositories { maven { url mirror } }
+}
+allprojects {
+  buildscript { repositories { maven { url mirror } } }
+  repositories { maven { url mirror } }
+}

@@ -19,6 +19,7 @@ jobs:
       - run: npx cap sync android
       - name: APK 빌드 (실패하면 최대 3번 다시 시도)
         run: |
+          mkdir -p ~/.android && cp ci/debug.keystore ~/.android/debug.keystore
           chmod +x android/gradlew
           cd android
           for i in 1 2 3; do

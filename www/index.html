@@ -40,7 +40,7 @@ button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:0 16px;c
 #send:disabled{opacity:.5}
 .opts{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:14px;color:var(--mute);flex-wrap:wrap}
 .opts select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:4px 6px}
-#plugBtn{background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:32px;padding:0 10px;font-size:14px}
+.small,#plugBtn{background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:32px;padding:0 10px;font-size:14px}
 #plugs{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;max-height:40vh;overflow-y:auto;font-size:14px}
 #plugs h3{font-size:13px;color:var(--mute);margin:8px 0 4px}
 #plugs label{display:flex;gap:10px;padding:6px 0;align-items:flex-start}
@@ -58,7 +58,16 @@ button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:0 16px;c
 .connect{background:var(--brand);color:#fff;width:100%;font-weight:600}
 .keylink{display:inline-block;margin-top:6px;font-size:14px;color:var(--accent)}
 .orstat{font-size:14px;margin-bottom:8px}
-#saveSet{background:var(--accent);color:#fff;font-weight:600;width:100%;margin-top:6px}
+.sethead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#closeSet{background:var(--card);color:var(--ink);border:1px solid var(--line);min-height:40px;padding:0 12px;font-size:15px}
+.sel{font:inherit;font-size:16px;width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;margin-left:auto;font-weight:600}
+.badge.on{background:#d7f3e6;color:#0d6b47}.badge.off{background:var(--line);color:var(--mute)}.badge.paid{background:#fde8cf;color:#8a4b00}
+.who{font-size:13px;color:var(--mute);margin:0 0 6px}
+.btnrow{display:flex;gap:8px;margin-top:8px}.btnrow>*{flex:1}
+.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px;min-height:44px}
+.copy{margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:36px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:99px;font-size:14px;z-index:20}
 </style>
 </head>
 <body>
@@ -72,6 +81,7 @@ button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:0 16px;c
 <footer>
   <div id="plugs" hidden></div>
   <div class="opts">
+    <button id="newBtn" type="button" class="small">새 대화</button>
     <label>교차 검토 <select id="rounds"><option value="0">없음</option><option value="1" selected>1번</option><option value="2">2번</option><option value="3">3번</option></select></label>
     <button id="plugBtn" type="button">플러그인·스킬 <span id="plugCount">0</span></button>
   </div>
@@ -81,18 +91,10 @@ button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:0 16px;c
   </form>
 </footer>
 <section id="settings" hidden>
-  <h2>AI 직원 설정</h2>
-  <p>API 키를 넣은 AI만 회의에 참여해요. 키는 이 핸드폰 안에만 저장돼요. 키가 하나도 없으면 연습 모드로 동작해요.</p>
-  <div class="ai" id="orCard"><b>한 번에 연결 <small>OpenRouter 계정 하나로 6개 AI 모두 사용</small></b>
-    <div id="orStatus" class="orstat"></div>
-    <button id="orBtn" type="button" class="connect">OpenRouter로 연결하기</button>
-    <details style="margin-top:8px"><summary style="font-size:14px;color:var(--mute)">연결 화면에서 코드를 받았다면</summary>
-      <input id="orCode" type="text" autocomplete="off" placeholder="받은 코드 붙여넣기"><button id="orCodeBtn" type="button" class="connect" style="margin-top:6px">코드로 연결</button></details>
-  </div>
-  <p style="margin-top:14px">각 회사 키를 따로 쓰고 싶으면 아래에 넣으세요. 넣은 AI는 그 키로 직접 연결돼요.</p>
-  <div id="aiList"></div>
-  <div class="ai"><b>최종 정리 의장</b><select id="chair" style="font:inherit;font-size:16px;width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></select></div>
-  <button id="saveSet" type="button">저장</button>
+  <div class="sethead"><button id="closeSet" type="button" aria-label="돌아가기">← 돌아가기</button><h2>AI 연결</h2></div>
+  <p>연결한 AI만 회의에 참여해요. Claude 말고는 모두 <b>결제 없이 무료</b>로 쓸 수 있어요. 키는 이 핸드폰 안에만 저장돼요.</p>
+  <div id="provList"></div>
+  <div class="ai"><b>최종 정리 의장</b><select id="chair" class="sel"></select></div>
 </section>
 <script src="plugins.js"></script>
 <script src="engine.js"></script>

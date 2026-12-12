@@ -1,0 +1,1 @@
+{"name":"ai-staff-room","version":"1.0.0","private":true,"scripts":{"build:plugins":"node tools/bundle-plugins.js"},"dependencies":{"@capacitor/android":"^7.6.11","@capacitor/cli":"^7.6.11","@capacitor/core":"^7.6.11"}}

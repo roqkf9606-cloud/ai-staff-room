@@ -1,0 +1,2 @@
+{ "appId": "com.aistaff.room", "appName": "AI 직원 회의실", "webDir": "www",
+  "plugins": { "CapacitorHttp": { "enabled": true } } }

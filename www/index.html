@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>AI 직원 회의실</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0c1512);--card:light-dark(#fff,#15211d);--ink:light-dark(#10201b,#e6efe9);--mute:light-dark(#5d6d66,#94a69e);--line:light-dark(#dde4df,#24332d);--brand:#0f2a24;--accent:#19a374}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;display:flex;flex-direction:column}
+header{background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px}
+header h1{margin:0;font-size:20px;letter-spacing:-.02em}
+.team{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.12);display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%}
+.mock{background:#f5b83d;color:#3a2a00}
+main{flex:1;overflow-y:auto;padding:16px;padding-bottom:24px}
+.empty{color:var(--mute);text-align:center;margin-top:12vh;padding:0 12px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.q{background:var(--brand);color:#fff;padding:12px 14px;border-radius:16px 16px 4px 16px;margin:0 0 14px auto;max-width:88%;white-space:pre-wrap}
+.round{font-size:13px;color:var(--mute);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.round::after{content:"";flex:1;height:1px;background:var(--line)}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.msg summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;list-style:none}
+.msg summary::-webkit-details-marker{display:none}
+.msg .role{font-weight:400;font-size:13px;color:var(--mute)}
+.msg .body{white-space:pre-wrap;margin-top:8px;font-size:15px;overflow-wrap:anywhere}
+.msg.err{border-color:#d9534f;color:#d9534f;font-size:14px}
+.final{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.final h2{margin:0 0 8px;font-size:16px;color:var(--accent)}
+.wait{color:var(--mute);font-size:14px;padding:6px 2px}
+footer{background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.row{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;resize:none;max-height:140px}
+button{font:inherit;border:0;border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
+#send{background:var(--accent);color:#fff;font-weight:600}
+#send:disabled{opacity:.5}
+.opts{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.opts select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:4px 6px}
+#plugBtn{background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:32px;padding:0 10px;font-size:14px}
+#plugs{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;max-height:40vh;overflow-y:auto;font-size:14px}
+#plugs h3{font-size:13px;color:var(--mute);margin:8px 0 4px}
+#plugs label{display:flex;gap:10px;padding:6px 0;align-items:flex-start}
+#plugs input{width:20px;height:20px;margin-top:2px;flex:none}
+#plugs small{display:block;color:var(--mute)}
+#setBtn{background:rgba(255,255,255,.14);color:#fff;min-height:36px;padding:0 12px;font-size:14px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#settings{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:9;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+#settings h2{margin:0 0 4px;font-size:20px}
+#settings p{color:var(--mute);font-size:14px;margin:0 0 14px}
+.ai{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.ai b{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ai input{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 10px;margin-top:6px}
+.ai small{color:var(--mute);font-size:13px}
+#saveSet{background:var(--accent);color:#fff;font-weight:600;width:100%;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><h1>AI 직원 회의실</h1><button id="setBtn" type="button">설정</button></div>
+  <div class="team" id="team"></div>
+</header>
+<main id="feed">
+  <div class="empty" id="empty"><b>대표님, 무엇을 논의할까요?</b>질문하면 AI 직원들이 각자 답하고, 서로의 답을 검토·반박한 뒤 하나의 결론을 냅니다.</div>
+</main>
+<footer>
+  <div id="plugs" hidden></div>
+  <div class="opts">
+    <label>교차 검토 <select id="rounds"><option value="0">없음</option><option value="1" selected>1번</option><option value="2">2번</option><option value="3">3번</option></select></label>
+    <button id="plugBtn" type="button">플러그인·스킬 <span id="plugCount">0</span></button>
+  </div>
+  <form class="row" id="form">
+    <textarea id="q" rows="1" placeholder="질문을 입력하세요" enterkeyhint="send"></textarea>
+    <button id="send" type="submit">보내기</button>
+  </form>
+</footer>
+<section id="settings" hidden>
+  <h2>AI 직원 설정</h2>
+  <p>API 키를 넣은 AI만 회의에 참여해요. 키는 이 핸드폰 안에만 저장돼요. 키가 하나도 없으면 연습 모드로 동작해요.</p>
+  <div id="aiList"></div>
+  <div class="ai"><b>최종 정리 의장</b><select id="chair" style="font:inherit;font-size:16px;width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></select></div>
+  <button id="saveSet" type="button">저장</button>
+</section>
+<script src="plugins.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

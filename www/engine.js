@@ -9,8 +9,6 @@ window.PROVIDERS = {
                 note: '구글 계정으로 로그인 → "Create API Key" → 복사해서 붙여넣기. 카드 등록 없이 무료.' },
   openrouter: { name: 'OpenRouter',       free: true,  how: 'login', keyUrl: 'https://openrouter.ai/settings/keys',
                 note: '버튼을 눌러 로그인만 하면 연결돼요. 무료 모델은 하루 50번까지 (결제 불필요).' },
-  anthropic:  { name: 'Anthropic',        free: false, how: 'key',   keyUrl: 'https://console.anthropic.com/settings/keys',
-                note: 'Claude는 무료 API가 없어서 유료 키가 필요해요. 없으면 Claude 없이 회의해요.' },
 };
 
 // 직원. pick: 모델이 바뀌거나 사라졌을 때 목록에서 대신 고를 이름 패턴
@@ -20,7 +18,6 @@ window.STAFF_DEFS = [
   { id: 'llama',    name: 'Llama',    role: '반대 의견·허점 찾기 담당',   provider: 'groq',       model: 'llama-3.3-70b-versatile', pick: /llama/ },
   { id: 'deepseek', name: 'DeepSeek', role: '단계별 추론 담당',           provider: 'openrouter', model: 'deepseek/deepseek-chat-v3-0324:free', pick: /deepseek.*:free$/ },
   { id: 'qwen',     name: 'Qwen',     role: '실무 정리·한국어 문장 담당', provider: 'openrouter', model: 'qwen/qwen3-235b-a22b:free', pick: /qwen.*:free$/ },
-  { id: 'claude',   name: 'Claude',   role: '논리 검토·최종 정리 담당',   provider: 'anthropic',  model: 'claude-sonnet-5-5', pick: /claude-sonnet/ },
 ];
 
 window.Engine = (() => {
